@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'de.gleisb1.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'de.gleisb1.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    // Signing details come from the environment so that no key is stored in the repository.
+    def ks = System.getenv('GLEIS_KEYSTORE')
+    signingConfigs {
+        if (ks) release {
+            storeFile file(ks)
+            storePassword System.getenv('GLEIS_KEYSTORE_PASSWORD')
+            keyAlias 'gleis'
+            keyPassword System.getenv('GLEIS_KEYSTORE_PASSWORD')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    androidResources { noCompress 'ogg', 'woff2' }
+}

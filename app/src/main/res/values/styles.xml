@@ -1,0 +1,9 @@
+<resources>
+    <color name="petrol">#0a2c3b</color>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/petrol</item>
+        <item name="android:statusBarColor">@color/petrol</item>
+        <item name="android:navigationBarColor">#071f2a</item>
+        <item name="android:colorAccent">#ffcf24</item>
+    </style>
+</resources>
