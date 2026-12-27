@@ -6,10 +6,9 @@ from A1 to C2.
 
 ## Download
 
-**[Download the APK](https://github.com/mitch-spec4/German-game/releases/latest/download/Gleis-B1.apk)**
-(Android 7 or newer, about 75 MB). Open the file on your phone and allow the installation when Android asks.
-An update keeps your progress. All versions are on the
-[releases page](https://github.com/mitch-spec4/German-game/releases).
+**[Download the APK](download/Gleis-B1.apk?raw=true)** (version 2.0, Android 7 or newer, 75 MB)
+
+Open the file on your phone and allow the installation when Android asks. An update keeps your progress.
 
 ## What is in it
 

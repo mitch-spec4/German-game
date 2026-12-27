@@ -7,3 +7,4 @@ local.properties
 node_modules/
 __pycache__/
 app/src/main/assets/model-de/
+!download/Gleis-B1.apk
