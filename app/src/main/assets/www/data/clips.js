@@ -20,12 +20,21 @@
     const [s, a, b, c, why] = l.split('|');
     return { id: g.id + i, s, right: a, opts: [a, b, c], why };
   }));
+  D.ewords = [];
+  D.eunits.forEach((u, unit) => u.w.trim().split('\n').forEach(line => {
+    const [type, w, def, de, ex] = line.split('|');
+    D.ewords.push({ id: 'en_' + w, lang: 'en', unit, city: unit, type, w, full: w, en: def, de, ex, art: '', pl: '', perf: '' });
+  }));
+  D.egrammar.forEach(g => g.items = g.q.trim().split('\n').map((l, i) => {
+    const [s, a, b, c, why] = l.split('|');
+    return { id: g.id + i, lang: 'en', s, right: a, opts: [a, b, c], why };
+  }));
   const split = l => { const i = l.indexOf('|'); return [l.slice(0, i), l.slice(i + 1)]; };
   const voice = t => t.length % 2 ? 'w' : 'm';
   D.say = {
     split,
-    word: w => ['m', w.full],
-    ex: w => [voice(w.ex), w.ex],
+    word: w => [w.lang ? 'em' : 'm', w.full],
+    ex: w => [(w.lang ? 'e' : '') + voice(w.ex), w.ex],
     train: t => [voice(t.de), t.de],
     phrase: p => ['w', p.replace(/ \/ /g, ', ').replace(/ ?…/g, ' ').replace(/\s+/g, ' ').trim()]
   };
@@ -42,6 +51,7 @@
   D.allClips = () => {
     const out = [];
     D.words.forEach(w => out.push(D.say.word(w), D.say.ex(w)));
+    D.ewords.forEach(w => out.push(D.say.word(w), D.say.ex(w)));
     D.trains.flat().forEach(t => out.push(D.say.train(t)));
     D.redemittel.forEach(r => r[1].forEach(p => out.push(D.say.phrase(p[0]))));
     D.exams.forEach(e => {

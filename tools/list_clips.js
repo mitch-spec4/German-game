@@ -1,7 +1,7 @@
 // Prints every audio clip the app needs as JSON: [[file, voice, text], ...]
 global.window = global;
 const d = __dirname + '/../app/src/main/assets/www/data/';
-for (const f of ['vocab', 'grammar', 'exam1', 'exam2', 'clips']) require(d + f + '.js');
+for (const f of ['vocab', 'grammar', 'exam1', 'exam2', 'english', 'clips']) require(d + f + '.js');
 const m = new Map();
 for (const c of DATA.allClips()) {
   const f = DATA.clipFile(c);

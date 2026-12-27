@@ -1,7 +1,7 @@
 'use strict';
 /* All artwork is drawn here as SVG, so there are no image files. */
 const IC = {
-  back: '<path d="M15 5l-7 7 7 7"/>', map: '<circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 8v5a4 4 0 004 4h5"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>', home: '<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6"/>', map: '<circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 8v5a4 4 0 004 4h5"/>',
   game: '<path d="M7 8h10a5 5 0 010 10c-2 0-2-2-5-2s-3 2-5 2A5 5 0 017 8zM8 11v4M6 13h4M16 12h.01M18 14h.01"/>', book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/>',
   exam: '<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',
   star: '<path fill="currentColor" d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.500l6.300-.7z"/>', coin: '<circle cx="12" cy="12" r="8.500" fill="#ffcf24" stroke="#b88f00"/><path d="M12 8v8" stroke="#b88f00"/>',

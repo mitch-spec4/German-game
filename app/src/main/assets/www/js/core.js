@@ -8,12 +8,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const dayNum = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
-const wordById = Object.fromEntries(D.words.map(w => [w.id, w]));
-const gramById = {}; D.grammar.forEach(g => g.items.forEach(i => gramById[i.id] = i));
+const wordById = Object.fromEntries([...D.words, ...D.ewords].map(w => [w.id, w]));
+const gramById = {}; [...D.grammar, ...D.egrammar].forEach(g => g.items.forEach(i => gramById[i.id] = i));
 
 /* ---------- saved game ---------- */
-const FRESH = () => ({ v: 1, xp: 0, coins: 0, streak: 0, last: '', days: {}, srs: {}, stages: {}, mist: {}, gram: {}, best: {}, exam: {}, ach: {}, items: { time: 1, half: 1, heal: 1 }, skins: ['regio'], skin: 'regio', run: null,
-  set: { sound: true, music: true, slow: false, all: false, remind: false, time: '18:00', date: '', goal: 100 } });
+const FRESH = () => ({ v: 1, xp: 0, coins: 0, streak: 0, last: '', days: {}, srs: {}, stages: {}, mist: {}, emist: {}, eunit: {}, gram: {}, best: {}, exam: {}, ach: {}, items: { time: 1, half: 1, heal: 1 }, skins: ['regio'], skin: 'regio', run: null,
+  set: { sound: true, music: true, slow: false, all: false, gfx: 'auto', remind: false, time: '18:00', date: '', goal: 100 } });
 const merge = o => { const f = FRESH(); return { ...f, ...o, set: { ...f.set, ...(o.set || {}) }, items: { ...f.items, ...(o.items || {}) } }; };
 let S = FRESH();
 try { const raw = localStorage.getItem('b1'); if (raw) S = merge(JSON.parse(raw)); } catch (e) { console.warn('save unreadable', e); }
@@ -37,7 +37,7 @@ const streakNow = () => S.last === dayKey() || S.last === dayKey(-1) ? S.streak 
 function reward(xp, coins = 0) {
   const before = levelOf(S.xp), d = today(), goalBefore = d.xp >= S.set.goal;
   active(); S.xp += xp; S.coins += coins; d.xp += xp;
-  if (!goalBefore && d.xp >= S.set.goal) { S.coins += 25; toast('Tagesziel geschafft! +25 coins'); }
+  if (!goalBefore && d.xp >= S.set.goal) { S.coins += 25; toast(L('Tagesziel geschafft!', 'Daily goal reached!') + ' +25 coins'); }
   if (levelOf(S.xp) > before) { sfx('level'); toast('Level ' + levelOf(S.xp) + '!'); }
   checkAch(); save();
 }
@@ -50,11 +50,13 @@ function grade(w, ok) {
   else { c.b = Math.max(0, Math.min(c.b, 3) - 1); c.due = dayNum(); c.bad++; }
   today().rev++; active(); save();
 }
-const dueWords = () => D.words.filter(w => S.srs[w.id] && S.srs[w.id].due <= dayNum());
-const known = () => D.words.filter(w => S.srs[w.id] && S.srs[w.id].b >= 3).length;
+const dueWords = (l = D.words) => l.filter(w => S.srs[w.id] && S.srs[w.id].due <= dayNum());
+const known = (l = D.words) => l.filter(w => S.srs[w.id] && S.srs[w.id].b >= 3).length;
 function mistake(key, ok) {
   if (!key) return;
-  if (!ok) S.mist[key] = 2; else if (S.mist[key] && --S.mist[key] <= 0) delete S.mist[key];
+  const box = key[0] === 'E' ? S.emist : S.mist; // English mistakes have their own book
+  if (!ok) box[key] = 2; else if (box[key] && --box[key] <= 0) delete box[key];
+  key = key.replace('E', '');
   if (key[0] === 'g') { const g = S.gram[key.slice(2)] || (S.gram[key.slice(2)] = [0, 0]); g[ok ? 0 : 1]++; }
   save();
 }
@@ -106,8 +108,8 @@ async function speakOne(clip, rate, run) {
     await new Promise((res, rej) => { player.onended = player.onpause = res; player.onerror = rej; player.play().catch(rej); });
   } catch (e) {
     if (run !== speechRun) return;
-    if (window.Android) Android.speak(clip[1], rate);
-    else if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(clip[1]); u.lang = 'de-DE'; u.rate = rate; speechSynthesis.speak(u); }
+    if (window.Android) Android.speak(clip[1], rate, clip[0][0] === 'e');
+    else if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(clip[1]); u.lang = clip[0][0] === 'e' ? 'en-US' : 'de-DE'; u.rate = rate; speechSynthesis.speak(u); }
     await new Promise(r => setTimeout(r, clip[1].length * 75 / rate + 500));
   }
 }
@@ -124,12 +126,13 @@ async function speak(clips, { rate, step, done } = {}) {
 }
 
 /* ---------- screens ---------- */
-const A = {}; let onLeave = [], backFn = null;
+const A = {}; let onLeave = [], backFn = null, english = false;
+const L = (de, en) => english ? en : de; // labels follow the section you are in
 const leave = f => onLeave.push(f);
 function screen(html, { tab, back, keep } = {}) {
   if (!keep) { onLeave.forEach(f => f()); onLeave = []; stopSpeech(); }
   app.innerHTML = html; app.scrollTop = 0; backFn = back || null;
-  nav.hidden = !tab; if (tab) drawNav(tab);
+  nav.hidden = !tab; if (tab) { english = tab === 'english'; drawNav(tab); }
 }
 const topbar = (t, right = '') => `<div class="top"><button class="icon" data-a="back" aria-label="Back">${icon('back')}</button><h2>${t}</h2>${right}</div>`;
 A.back = () => { sfx('tap'); if (backFn) backFn(); else A.map(); };

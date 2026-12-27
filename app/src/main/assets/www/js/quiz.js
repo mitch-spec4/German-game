@@ -12,6 +12,7 @@ const others = (w, n, f) => {
   }
   return out;
 };
+const wKey = w => (w.lang ? 'Ew:' : 'w:') + w.id;
 const mk = (o, right, wrong) => { const opts = shuffle([right, ...wrong]); return { ...o, opts, ok: opts.indexOf(right) }; };
 const Q = {
   mean: (w, n = 3) => mk({ key: 'w:' + w.id, w, head: 'What does it mean?', big: esc(w.full), plain: w.full, say: D.say.word(w), why: esc(w.ex) }, w.en, others(w, n, x => x.en)),
@@ -74,7 +75,7 @@ A.qans = (i, el) => {
   $$('.opt').forEach((b, j) => b.classList.add(j === q.ok ? 'ok' : j === +i ? 'no' : 'dim'));
   if (ok) { sfx('ok'); if (!q.again) QZ.right++; } else { sfx('no'); buzz(80); QZ.wrong++; if (!QZ.noRedo) QZ.qs.push({ ...q, again: true }); }
   QZ.i++;
-  $('#qwhy').innerHTML = `<div class="why ${ok ? '' : 'no'}"><b>${ok ? pick(['Richtig!', 'Super!', 'Genau!', 'Sehr gut!']) : 'Leider falsch.'}</b><br>${q.why || ''}</div><button class="btn" style="margin-top:12px" data-a="qnext">Weiter</button>`;
+  $('#qwhy').innerHTML = `<div class="why ${ok ? '' : 'no'}"><b>${ok ? pick(L(['Richtig!', 'Super!', 'Genau!', 'Sehr gut!'], ['Correct!', 'Great!', 'Exactly!', 'Very good!'])) : L('Leider falsch.', 'Not quite.')}</b><br>${q.why || ''}</div><button class="btn" style="margin-top:12px" data-a="qnext">${L('Weiter', 'Next')}</button>`;
   $('#qwhy').scrollIntoView({ block: 'end' });
 };
 A.qnext = () => nextQ();
@@ -89,7 +90,7 @@ function runCards(words, title, done, exit, learn) {
 function card() {
   const w = FC.w = FC.q[0]; if (!w) return FC.done(FC);
   $('#fcn').textContent = FC.q.length + ' left';
-  const more = w.type === 'n' ? (w.pl === '-' ? 'no plural' : 'die ' + esc(w.pl)) : w.type === 'v' ? 'er ' + esc(w.perf) : '';
+  const more = w.lang ? esc(w.de) : w.type === 'n' ? (w.pl === '-' ? 'no plural' : 'die ' + esc(w.pl)) : w.type === 'v' ? 'er ' + esc(w.perf) : '';
   const back = `<hr><p style="font-weight:700;font-size:21px">${esc(w.en)}</p><p class="mute">${more}</p><p style="margin-top:12px">${esc(w.ex)}</p><button class="icon" style="margin:6px auto 0" data-a="sayex" aria-label="Play the sentence">${icon('sound')}</button>`;
   $('#fc').innerHTML = `<div class="flash"><p class="w">${artSpan(w)}</p><button class="icon" style="margin:8px auto 0" data-a="sayw" aria-label="Play the word">${icon('sound')}</button><div id="fback" ${FC.learn ? '' : 'hidden'}>${back}</div></div><div id="fbtn">${FC.learn ? '<button class="btn" data-a="fcok:1">Got it</button>' : '<button class="btn" data-a="flip">Show answer</button>'}</div>`;
   speak(D.say.word(w));
@@ -99,7 +100,7 @@ A.flip = () => { sfx('tap'); $('#fback').hidden = false; $('#fbtn').innerHTML = 
 A.fcok = k => {
   const w = FC.q.shift();
   if (FC.learn) { if (!S.srs[w.id]) S.srs[w.id] = { b: 0, due: dayNum(), ok: 0, bad: 0 }; save(); }
-  else { grade(w, k === '1'); mistake('w:' + w.id, k === '1'); if (k === '0') FC.q.push(w); else FC.seen++; sfx(k === '1' ? 'ok' : 'no'); }
+  else { grade(w, k === '1'); mistake(wKey(w), k === '1'); if (k === '0') FC.q.push(w); else FC.seen++; sfx(k === '1' ? 'ok' : 'no'); }
   card();
 };
 
@@ -138,19 +139,19 @@ A.wnext = () => { ST.i++; nextTrain(); };
 /* ---------- dictation ---------- */
 let DK;
 const normal = s => s.toLowerCase().replace(/[.,!?;:„“"–-]/g, ' ').replace(/\s+/g, ' ').trim();
-function runDictation() {
-  const pool = [...D.trains.flat().map(t => ({ de: t.de, en: t.en, c: D.say.train(t) })), ...D.words.map(w => ({ de: w.ex, en: w.full + ' = ' + w.en, c: D.say.ex(w) }))].filter(x => x.de.length < 60);
-  DK = { list: shuffle(pool).slice(0, 8), i: 0, right: 0 };
-  screen(`<div class="game">${topbar('Diktat', '<span class="cond" id="dkn"></span>')}<div class="body stack" id="dk"></div></div>`, { back: A.play }); nextDk();
+function runDictation(en) {
+  const pool = (en ? D.ewords.map(w => ({ de: w.ex, en: w.w + ' = ' + w.de, c: D.say.ex(w) })) : [...D.trains.flat().map(t => ({ de: t.de, en: t.en, c: D.say.train(t) })), ...D.words.map(w => ({ de: w.ex, en: w.full + ' = ' + w.en, c: D.say.ex(w) }))]).filter(x => x.de.length < 60);
+  DK = { list: shuffle(pool).slice(0, 8), i: 0, right: 0, en };
+  screen(`<div class="game">${topbar(en ? 'Dictation' : 'Diktat', '<span class="cond" id="dkn"></span>')}<div class="body stack" id="dk"></div></div>`, { back: en ? A.english : A.play }); nextDk();
 }
 function nextDk() {
   const x = DK.x = DK.list[DK.i];
-  if (!x) return result({ title: 'Diktat', stars: DK.right >= 7 ? 3 : DK.right >= 5 ? 2 : DK.right >= 3 ? 1 : 0, lines: [`${DK.right} of ${DK.list.length} sentences right`], xp: DK.right * 6, coins: DK.right, again: 'dict', out: 'play' });
+  if (!x) return result({ title: L('Diktat', 'Dictation'), stars: DK.right >= 7 ? 3 : DK.right >= 5 ? 2 : DK.right >= 3 ? 1 : 0, lines: [`${DK.right} of ${DK.list.length} sentences right`], xp: DK.right * 6, coins: DK.right, again: DK.en ? 'edict' : 'dict', out: DK.en ? 'english' : 'play' });
   $('#dkn').textContent = `${DK.i + 1}/${DK.list.length}`;
-  $('#dk').innerHTML = `<div class="row" style="justify-content:center;padding:16px 0"><button class="speak" style="margin:0" data-a="dkplay" aria-label="Play">${icon('sound')}</button><button class="btn sec slim" data-a="dkplay:slow">Slower</button></div><input type="text" id="dkin" placeholder="Type what you hear" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false"><div class="uml">${['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'].map(c => `<button data-a="umlaut:${c}">${c}</button>`).join('')}</div><div id="dkr"><button class="btn" data-a="dkcheck">Check</button></div>`;
+  $('#dk').innerHTML = `<div class="row" style="justify-content:center;padding:16px 0"><button class="speak" style="margin:0" data-a="dkplay" aria-label="Play">${icon('sound')}</button><button class="btn sec slim" data-a="dkplay:slow">Slower</button></div><input type="text" id="dkin" placeholder="Type what you hear" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false">${DK.en ? '' : `<div class="uml">${['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'].map(c => `<button data-a="umlaut:${c}">${c}</button>`).join('')}</div>`}<div id="dkr"><button class="btn" data-a="dkcheck">Check</button></div>`;
   speak(x.c);
 }
-A.dict = runDictation;
+A.dict = () => runDictation(false); A.edict = () => runDictation(true);
 A.dkplay = s => speak(DK.x.c, { rate: s === 'slow' ? .7 : 1 });
 A.umlaut = c => { const i = $('#dkin'); if (i.disabled) return; i.setRangeText(c, i.selectionStart, i.selectionEnd, 'end'); i.focus(); };
 A.dkcheck = () => {
@@ -158,31 +159,31 @@ A.dkcheck = () => {
   if (!inp.value.trim()) return; inp.disabled = true;
   if (ok) { DK.right++; sfx('ok'); } else sfx('no');
   const html = b.map(w => { const k = a.indexOf(normal(w)); if (k >= 0) a.splice(k, 1); return k >= 0 || !normal(w) ? esc(w) : `<u><b>${esc(w)}</b></u>`; }).join(' ');
-  DK.i++; $('#dkr').innerHTML = `<div class="why ${ok ? '' : 'no'}" style="margin:0 0 12px"><b>${ok ? 'Perfekt!' : 'Almost. Check the underlined words:'}</b><br>${html}<br><span class="small">${esc(DK.x.en)}</span></div><button class="btn" data-a="dknext">Weiter</button>`;
+  DK.i++; $('#dkr').innerHTML = `<div class="why ${ok ? '' : 'no'}" style="margin:0 0 12px"><b>${ok ? L('Perfekt!', 'Perfect!') : 'Almost. Check the underlined words:'}</b><br>${html}<br><span class="small">${esc(DK.x.en)}</span></div><button class="btn" data-a="dknext">${L('Weiter', 'Next')}</button>`;
 };
 A.dknext = nextDk;
 
 /* ---------- pairs ---------- */
 let PR;
-function runPairs() {
-  const pool = shuffle(D.words.filter(w => S.srs[w.id])); const ws = (pool.length >= 24 ? pool : shuffle(D.words)).slice(0, 24);
-  PR = { ws, r: 0, t0: Date.now(), miss: 0 };
-  screen(`<div class="game">${topbar('Paare', '<span class="cond" id="prt"></span>')}<div class="body"><div class="pairs" id="pr"></div></div></div>`, { back: A.play });
+function runPairs(en) {
+  const all = en ? D.ewords : D.words, pool = shuffle(all.filter(w => S.srs[w.id])), ws = (pool.length >= 24 ? pool : shuffle(all)).slice(0, 24);
+  PR = { en, best: en ? 'epairs' : 'pairs', lab: w => en ? w.de : w.en, ws, r: 0, t0: Date.now(), miss: 0 };
+  screen(`<div class="game">${topbar(L('Paare', 'Pairs'), '<span class="cond" id="prt"></span>')}<div class="body"><div class="pairs" id="pr"></div></div></div>`, { back: en ? A.english : A.play });
   const iv = setInterval(() => $('#prt').textContent = mmss((Date.now() - PR.t0) / 1000), 500); leave(() => clearInterval(iv)); pairRound();
 }
 function pairRound() {
   const g = PR.ws.slice(PR.r * 6, PR.r * 6 + 6); PR.left = 6; PR.sel = null;
   if (!g.length) {
-    const s = Math.round((Date.now() - PR.t0) / 1000), old = S.best.pairs; if (!old || s < old) S.best.pairs = s;
-    return result({ title: 'Paare', stars: s < 75 ? 3 : s < 120 ? 2 : 1, lines: [`Time: ${mmss(s)}`, `Best: ${mmss(S.best.pairs)}`, `${PR.miss} wrong tries`], xp: 25, coins: 8, again: 'pairs', out: 'play' });
+    const s = Math.round((Date.now() - PR.t0) / 1000), old = S.best[PR.best]; if (!old || s < old) S.best[PR.best] = s;
+    return result({ title: L('Paare', 'Pairs'), stars: s < 75 ? 3 : s < 120 ? 2 : 1, lines: [`Time: ${mmss(s)}`, `Best: ${mmss(S.best[PR.best])}`, `${PR.miss} wrong tries`], xp: 25, coins: 8, again: PR.en ? 'epairs' : 'pairs', out: PR.en ? 'english' : 'play' });
   }
-  const l = shuffle(g), r = shuffle(g); $('#pr').innerHTML = l.map((w, i) => `<button class="opt" data-a="pair:l:${esc(w.id)}">${esc(w.full)}</button><button class="opt" data-a="pair:r:${esc(r[i].id)}">${esc(r[i].en)}</button>`).join('');
+  const l = shuffle(g), r = shuffle(g); $('#pr').innerHTML = l.map((w, i) => `<button class="opt" data-a="pair:l:${esc(w.id)}">${esc(w.full)}</button><button class="opt" data-a="pair:r:${esc(r[i].id)}">${esc(PR.lab(r[i]))}</button>`).join('');
 }
-A.pairs = runPairs;
+A.pairs = () => runPairs(false); A.epairs = () => runPairs(true);
 A.pair = (side, id, el) => {
   if (!PR.sel || PR.sel.side === side) { $$('.pairs .sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); PR.sel = { side, id, el }; return sfx('tap'); }
   const s = PR.sel; PR.sel = null; s.el.classList.remove('sel');
-  const ok = wordById[s.id].en === wordById[id].en;
+  const ok = PR.lab(wordById[s.id]) === PR.lab(wordById[id]);
   if (ok) { sfx('coin'); [s.el, el].forEach(x => x.classList.add('gone')); grade(wordById[side === 'l' ? id : s.id], true); if (!--PR.left) { PR.r++; setTimeout(() => $('#pr') && pairRound(), 250); } }
   else { PR.miss++; sfx('no'); [s.el, el].forEach(x => { x.classList.add('shake'); setTimeout(() => x.classList.remove('shake'), 300); }); }
 };
@@ -191,7 +192,7 @@ A.pair = (side, id, el) => {
 const stars = n => `<span class="stars">${[1, 2, 3].map(i => `<span class="${i <= n ? 'on' : ''}">${icon('star')}</span>`).join('')}</span>`;
 function result({ title, stars: n, lines, xp, coins, again, out, next }) {
   today().game++; reward(xp, coins); sfx(n ? 'win' : 'lose'); Music.stop();
-  screen(`<div class="game pad"><div class="stack center" style="margin:auto 0">${`<div style="width:130px;margin:0 auto">${fox()}</div>`}<h1>${n ? pick(['Geschafft!', 'Ausgezeichnet!', 'Weiter so!']) : 'Noch einmal!'}</h1><p class="mute">${title}</p>
+  screen(`<div class="game pad"><div class="stack center" style="margin:auto 0">${`<div style="width:130px;margin:0 auto">${fox()}</div>`}<h1>${n ? pick(L(['Geschafft!', 'Ausgezeichnet!', 'Weiter so!'], ['Well done!', 'Excellent!', 'Keep going!'])) : L('Noch einmal!', 'Try again!')}</h1><p class="mute">${title}</p>
   <div style="display:flex;justify-content:center;transform:scale(2);margin:26px">${stars(n)}</div><div class="panel">${lines.map(l => `<p>${l}</p>`).join('')}<p style="font-weight:700;margin-top:8px">+${xp} XP, +${coins} coins</p></div></div>
-  <div class="stack">${next ? `<button class="btn" data-a="${next}">Weiter</button>` : ''}<button class="btn ${next ? 'sec' : ''}" data-a="${again}">Play again</button><button class="btn sec" data-a="${out}">Back</button></div></div>`, { back: () => A[out.split(':')[0]](...out.split(':').slice(1)) });
+  <div class="stack">${next ? `<button class="btn" data-a="${next}">${L('Weiter', 'Next')}</button>` : ''}<button class="btn ${next ? 'sec' : ''}" data-a="${again}">Play again</button><button class="btn sec" data-a="${out}">Back</button></div></div>`, { back: () => A[out.split(':')[0]](...out.split(':').slice(1)) });
 }

@@ -7,14 +7,14 @@ const daysLeft = () => { if (!S.set.date) return null; const [y, m, d] = S.set.d
 
 function drawNav(tab) {
   const due = dueWords().length;
-  nav.innerHTML = [['map', 'map', 'Reise'], ['play', 'game', 'Üben'], ['exam', 'exam', 'Prüfung'], ['me', 'me', 'Profil']].map(([a, i, l]) => `<button data-a="${a}" class="${a === tab ? 'on' : ''}">${icon(i)}${l}${a === 'play' && due ? `<i>${due > 99 ? '99+' : due}</i>` : ''}</button>`).join('');
+  nav.innerHTML = [['map', 'map', 'Reise'], ['play', 'game', 'Üben'], ['exam', 'exam', 'Prüfung'], ['english', 'chat', 'English'], ['me', 'me', 'Profil']].map(([a, i, l]) => `<button data-a="${a}" class="${a === tab ? 'on' : ''}">${icon(i)}${l}${a === 'play' && due ? `<i>${due > 99 ? '99+' : due}</i>` : ''}</button>`).join('');
 }
 const hudBar = () => { const l = levelOf(S.xp), a = xpFor(l), b = xpFor(l + 1); return `<div class="hud"><div class="lvl">Level ${l}<div class="bar"><b style="width:${(S.xp - a) / (b - a) * 100}%"></b></div></div><span>${icon('flame')}${streakNow()}</span><span>${icon('coin')}${S.coins}</span></div>`; };
 
 /* ---------- map ---------- */
 function quests() { const d = today(); return [[`${S.set.goal} XP sammeln`, d.xp, S.set.goal, ''], ['20 Wörter üben', d.rev, 20, 'review'], ['1 Prüfungsteil machen', d.exam, 1, 'exam']]; }
 function plan() {
-  const n = daysLeft(), left = D.words.length - Object.keys(S.srs).length;
+  const n = daysLeft(), left = D.words.filter(w => !S.srs[w.id]).length;
   if (n === null) return '<button data-a="setdate" style="text-decoration:underline">Set your exam date to get a daily plan</button>';
   if (n < 0) return 'Your exam date is over. How did it go? You can set a new date in Profil.';
   if (n === 0) return 'Your exam is today. Viel Erfolg! You can do it.';
@@ -67,6 +67,7 @@ A.play = () => {
   const due = dueWords().length, m = Object.keys(S.mist).length, t = (a, i, n, d) => `<button class="tile" data-a="${a}">${icon(i)}<span><b>${n}</b><small>${d}</small></span></button>`;
   screen(`${hudBar()}<div class="pad stack" style="padding-top:4px"><h2>Heute</h2><div class="tiles">${t('review', 'cards', 'Wiederholen', due ? due + ' words due' : 'Nothing due')}${t('mist', 'err', 'Fehlerheft', m ? m + ' mistakes to fix' : 'No open mistakes')}</div>
   <h2 style="margin-top:22px">Spielhalle</h2><div class="tiles">${t('arc:art', 'train', 'Artikel-Express', 'Endless. Best: ' + (S.best.runner || 0))}${t('arc:gram', 'train', 'Grammatik-Express', 'Endless. Best: ' + (S.best.rgram || 0))}${t('arc:storm', 'bolt', 'Wortsturm', 'Endless. Best: ' + (S.best.storm || 0))}${t('pairs', 'pairs', 'Paare', S.best.pairs ? 'Best: ' + mmss(S.best.pairs) : 'Match against the clock')}${t('trains', 'link', 'Satzzug', '8 random sentences')}${t('dict', 'ear', 'Diktat', 'Listen and type')}</div>
+  <button class="rallycard" data-a="rally:play">${rallyArt()}<span class="lab"><b>Schnee-Rallye</b>3D race with German questions</span></button>
   <h2 style="margin-top:22px">Nachschlagen</h2><div class="tiles">${t('gramlist', 'gram', 'Grammatik', D.grammar.length + ' topics')}${t('vocab', 'book', 'Wörterbuch', D.words.length + ' words')}${t('phrases', 'chat', 'Redemittel', 'Phrases for the exam')}</div></div>`, { tab: 'play' });
 };
 A.review = () => {
@@ -141,15 +142,17 @@ A.settings = () => {
   const sw = (k, n, d) => `<button class="li" data-a="tog:${k}" role="switch" aria-checked="${!!S.set[k]}"><span class="grow"><b>${n}</b>${d ? `<br><span class="small mute">${d}</span>` : ''}</span><span class="sw ${S.set[k] ? 'on' : ''}"></span></button>`;
   screen(`${topbar('Einstellungen')}<div class="pad stack"><div class="panel"><label><b>Exam date</b><input type="date" id="sd" value="${S.set.date}" style="margin-top:6px"></label><p style="margin:16px 0 6px"><b>Daily goal</b></p><div class="ch">${[50, 100, 200, 300].map(g => `<button class="${S.set.goal === g ? 'on' : ''}" data-a="goal:${g}">${g} XP</button>`).join('')}</div></div>
   <div class="panel">${sw('sound', 'Sound effects')}${sw('music', 'Music in games')}${sw('slow', 'Slower speech', 'Does not change the real exam mode')}${sw('all', 'Open all cities', 'Skip ahead if your exam is soon')}${window.Android ? sw('remind', 'Daily reminder') + (S.set.remind ? `<div class="li"><span class="grow">Time</span><input type="time" id="st" value="${S.set.time}" style="width:130px"></div>` : '') : ''}</div>
+  <div class="panel"><b>Snow Rally graphics</b><div class="ch" style="margin-top:8px">${[['auto', 'Auto'], ['low', 'Low'], ['mid', 'Medium'], ['high', 'High']].map(g => `<button class="${S.set.gfx === g[0] ? 'on' : ''}" data-a="gfx:${g[0]}">${g[1]}</button>`).join('')}</div><p class="small mute" style="margin-top:8px">Auto picks the best look your phone can run smoothly.</p></div>
   <div class="panel stack"><h3>Backup</h3><p class="mute">Your progress is stored only on this phone. Save a file before you change phones or uninstall the app.</p><div class="row"><button class="btn sec" data-a="export">Save</button><button class="btn sec" data-a="import">Restore</button></div></div>
   <button class="btn red" data-a="reset">Delete all progress</button>
-  <details class="panel"><summary style="font-weight:700">About</summary><p class="small" style="margin-top:8px">Gleis B1 works completely offline, has no ads and collects no data. Speech was generated with Piper using the voices Thorsten (Thorsten Müller, CC0) and Kerstin (CC0). Typeface: Barlow, SIL Open Font License.</p></details></div>`, { back: A.me });
+  <details class="panel"><summary style="font-weight:700">About</summary><p class="small" style="margin-top:8px">Gleis B1 works completely offline, has no ads and collects no data. Speech was generated with Piper using the voices Thorsten (Thorsten Müller, CC0) and Kerstin (CC0) for German, and John and LJ Speech (public domain) for English. 3D graphics: three.js (MIT). Typeface: Barlow, SIL Open Font License.</p></details></div>`, { back: A.me });
   $('#sd').addEventListener('change', e => { S.set.date = e.target.value; save(); });
   if ($('#st')) $('#st').addEventListener('change', e => { S.set.time = e.target.value || '18:00'; save(); remind(); });
 };
 const remind = () => { if (window.Android) { const [h, m] = S.set.time.split(':').map(Number); Android.setReminder(S.set.remind, h, m); } };
 A.tog = k => { S.set[k] = !S.set[k]; save(); if (k === 'remind') remind(); sfx('tap'); const y = app.scrollTop; A.settings(); app.scrollTop = y; };
 A.goal = g => { S.set.goal = +g; save(); const y = app.scrollTop; A.settings(); app.scrollTop = y; };
+A.gfx = g => { S.set.gfx = g; delete S.set.gfxDrop; save(); const y = app.scrollTop; A.settings(); app.scrollTop = y; };
 A.export = () => {
   saveNow(); const j = JSON.stringify(S); if (window.Android) return Android.saveBackup(j);
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([j], { type: 'application/json' })); a.download = 'gleis-b1-backup.json'; a.click();

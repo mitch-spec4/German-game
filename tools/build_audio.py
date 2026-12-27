@@ -1,4 +1,4 @@
-"""Pre-records every German clip with Piper so the app never needs a network.
+"""Pre-records every German and English clip with Piper so the app never needs a network.
 
 usage: node tools/list_clips.js > clips.json
        python tools/build_audio.py clips.json VOICE_DIR [shard shards [redo]]
@@ -10,7 +10,8 @@ from piper import PiperVoice, SynthesisConfig
 
 OUT = os.path.join(os.path.dirname(__file__), '../app/src/main/assets/www/audio')
 MODELS = {'m': 'de_DE-thorsten-high', 'w': 'de_DE-kerstin-medium',
-          'm2': 'de_DE-thorsten-high', 'w2': 'de_DE-kerstin-medium'}
+          'm2': 'de_DE-thorsten-high', 'w2': 'de_DE-kerstin-medium',
+          'em': 'en_US-john-medium', 'ew': 'en_US-ljspeech-high'}
 # The second man and woman are the same clear voices, moved to a lower pitch at the same speed.
 PITCH = {'m2': .86, 'w2': .9}
 FIX = [(r'\b112\b', 'eins eins zwei'), (r'\bICE\b', 'I-Zeh-Eh'), (r'\b2019\b', 'zweitausendneunzehn'),
@@ -28,7 +29,7 @@ for i, (name, voice, text) in enumerate(clips):
         continue
     if voice not in loaded:
         loaded[voice] = PiperVoice.load(os.path.join(vdir, MODELS[voice] + '.onnx'))
-    for a, b in FIX:
+    for a, b in FIX if voice[0] != 'e' else []:
         text = re.sub(a, b, text)
     if text[-1] not in '.!?':
         text += '.'

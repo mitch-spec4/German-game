@@ -133,3 +133,11 @@ textarea{min-height:230px;line-height:1.5;resize:vertical}
 .nogap .hud>*+*,.nogap .stage>*+*,.nogap .li>*+*{margin-left:13px}
 .nogap .hud svg,.nogap .chip svg,.nogap .jok svg,.nogap .city .st svg{margin-right:5px}
 .nogap .ch>*,.nogap .yard>*{margin:0 8px 10px 0}.nogap .track>*{margin:8px 3px 0 0}.nogap .tile>*+*{margin-top:4px}
+.rallycard{display:block;width:100%;height:124px;border-radius:var(--r);overflow:hidden;position:relative;color:#fff;text-align:left}.rallycard.big{height:172px}
+.rallycard svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}.rallycard .lab{position:absolute;left:0;right:0;top:0;padding:10px 14px 26px;font-weight:700;background:linear-gradient(#0a2430cc,#0a243000);text-shadow:0 1px 4px #000a}.rallycard .lab b{font:800 28px/1.1 BarlowC;display:block}
+.rload{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;background:#0b2b3a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:opacity .5s}.rload.off{opacity:0;pointer-events:none}
+.rcount{position:absolute;left:0;right:0;top:44%;text-align:center;font:800 96px/1 BarlowC;color:#fff;text-shadow:0 4px 24px #0008;pointer-events:none;z-index:3}
+.rdash{position:absolute;left:14px;right:14px;bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;color:#fff;pointer-events:none;z-index:2;text-shadow:0 2px 8px #0009}.rdash .pos{font:800 52px/.9 BarlowC}.rdash .pos small{font-size:22px}.rdash .kmh{font:800 40px/.9 BarlowC;text-align:right}.rdash .kmh small{font-size:17px}
+.revs{display:flex;justify-content:flex-end;margin-bottom:6px}.revs i{width:9px;height:14px;border-radius:2px;background:#ffffff45;margin-left:3px}.revs i.a{background:#fff}.revs i.b{background:#ffb02e}.revs i.c{background:#ff4b36}
+.lanes div.ok{background:#1f9a63;color:#fff}.lanes div.no{background:#e04848;color:#fff}
+.panel .stars svg{color:#c5d5dc}.panel .stars .on svg{color:#e5a800}

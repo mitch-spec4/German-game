@@ -177,8 +177,9 @@ public class MainActivity extends Activity {
     /** Called from JavaScript, on a background thread. */
     private class Bridge {
         @JavascriptInterface
-        public void speak(String text, float rate) {
+        public void speak(String text, float rate, boolean english) {
             if (!ttsReady) return;
+            tts.setLanguage(english ? Locale.US : Locale.GERMANY);
             tts.setSpeechRate(rate);
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "b1");
         }

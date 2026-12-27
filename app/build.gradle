@@ -7,8 +7,8 @@ android {
         applicationId 'de.gleisb1.app'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
     // Signing details come from the environment so that no key is stored in the repository.
     def ks = System.getenv('GLEIS_KEYSTORE')
