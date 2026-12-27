@@ -34,18 +34,24 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     // A secure origin is needed for the microphone. Every request to it is answered from assets.
     private static final String HOST = "gleisb1.app.local";
-    private static final int MIC = 1, NOTIFY = 2, SAVE = 3, LOAD = 4;
+    private static final int MIC = 1, NOTIFY = 2, SAVE = 3, LOAD = 4, SPEAK = 5;
 
     private WebView web;
     private TextToSpeech tts;
     private boolean ttsReady;
     private PermissionRequest micRequest;
+    private SpeechEngine speech;
+    private String expected = "";
+    private int expectedId;
     private String backup;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         if (state != null) backup = state.getString("backup");
+        speech = new SpeechEngine(this, e -> runOnUiThread(() -> {
+            if (!isDestroyed()) web.evaluateJavascript("window.onSR && onSR(" + e + ")", null);
+        }));
         web = new WebView(this);
         web.setBackgroundColor(0xff0a2c3b);
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
@@ -88,6 +94,8 @@ public class MainActivity extends Activity {
 
     private WebResourceResponse serve(Uri u) {
         String path = u.getPath();
+        if (HOST.equals(u.getHost()) && "/rec.wav".equals(path))
+            return new WebResourceResponse("audio/wav", null, 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), new ByteArrayInputStream(speech.wav()));
         if (HOST.equals(u.getHost()) && path != null) {
             try {
                 InputStream in = getAssets().open("www" + path);
@@ -115,6 +123,9 @@ public class MainActivity extends Activity {
             if (ok) micRequest.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
             else micRequest.deny();
             micRequest = null;
+        } else if (code == SPEAK) {
+            if (ok) speech.start(expected, expectedId);
+            else web.evaluateJavascript("window.onSR && onSR({t:'denied'})", null);
         } else if (code == NOTIFY && !ok) {
             Toast.makeText(this, "Allow notifications in the phone settings to get reminders.", Toast.LENGTH_LONG).show();
         }
@@ -158,6 +169,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        speech.stop();
         web.onPause();
     }
 
@@ -170,6 +182,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         tts.shutdown();
+        speech.close();
         web.destroy();
         super.onDestroy();
     }
@@ -187,6 +200,28 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void stopSpeaking() {
             if (ttsReady) tts.stop();
+        }
+
+        /** Loads the offline speech model. Answers through onSR({t: "ready" | "fail"}). */
+        @JavascriptInterface
+        public void srPrepare() {
+            speech.prepare();
+        }
+
+        /** expected: JSON list of sentences the learner should say, or "" for free talking. */
+        @JavascriptInterface
+        public void srStart(String json, int id) {
+            runOnUiThread(() -> {
+                expected = json;
+                expectedId = id;
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) speech.start(json, id);
+                else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, SPEAK);
+            });
+        }
+
+        @JavascriptInterface
+        public void srStop() {
+            speech.stop();
         }
 
         @JavascriptInterface

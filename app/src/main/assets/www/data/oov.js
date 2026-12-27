@@ -1,0 +1,2 @@
+// Course words the speech model does not know. They are never counted as mistakes.
+DATA.oov = 'abholschein abschweifen babysitterin beantwortende beehrst caf einpendeln fingertipp fotobuch freizeitprogramm gegenübersitzt gehaltsvorstellung grillfest gruppenkarte handout karim klarstellung krankmeldung kursraum lieblingsrestaurant losgefahren lösendes missdeuten novak nowak produktionsräumen runterbringen schokoladenküche schulstunde signalstörung sportabteilung stressigen telefonanbieter traumwohnung vorgesprächen zwetschgenzweigen'.split(' ');

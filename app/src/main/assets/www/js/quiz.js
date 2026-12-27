@@ -74,7 +74,7 @@ A.qans = (i, el) => {
   const q = QZ.q, ok = settle(q, +i);
   $$('.opt').forEach((b, j) => b.classList.add(j === q.ok ? 'ok' : j === +i ? 'no' : 'dim'));
   if (ok) { sfx('ok'); if (!q.again) QZ.right++; } else { sfx('no'); buzz(80); QZ.wrong++; if (!QZ.noRedo) QZ.qs.push({ ...q, again: true }); }
-  QZ.i++;
+  QZ.i++; if (QZ.onAns) QZ.onAns(q, ok);
   $('#qwhy').innerHTML = `<div class="why ${ok ? '' : 'no'}"><b>${ok ? pick(L(['Richtig!', 'Super!', 'Genau!', 'Sehr gut!'], ['Correct!', 'Great!', 'Exactly!', 'Very good!'])) : L('Leider falsch.', 'Not quite.')}</b><br>${q.why || ''}</div><button class="btn" style="margin-top:12px" data-a="qnext">${L('Weiter', 'Next')}</button>`;
   $('#qwhy').scrollIntoView({ block: 'end' });
 };
@@ -91,7 +91,7 @@ function card() {
   const w = FC.w = FC.q[0]; if (!w) return FC.done(FC);
   $('#fcn').textContent = FC.q.length + ' left';
   const more = w.lang ? esc(w.de) : w.type === 'n' ? (w.pl === '-' ? 'no plural' : 'die ' + esc(w.pl)) : w.type === 'v' ? 'er ' + esc(w.perf) : '';
-  const back = `<hr><p style="font-weight:700;font-size:21px">${esc(w.en)}</p><p class="mute">${more}</p><p style="margin-top:12px">${esc(w.ex)}</p><button class="icon" style="margin:6px auto 0" data-a="sayex" aria-label="Play the sentence">${icon('sound')}</button>`;
+  const back = `<hr><p style="font-weight:700;font-size:21px">${esc(w.en)}</p><p class="mute">${more}</p>${w.ex ? `<p style="margin-top:12px">${esc(w.ex)}</p><button class="icon" style="margin:6px auto 0" data-a="sayex" aria-label="Play the sentence">${icon('sound')}</button>` : ''}`;
   $('#fc').innerHTML = `<div class="flash"><p class="w">${artSpan(w)}</p><button class="icon" style="margin:8px auto 0" data-a="sayw" aria-label="Play the word">${icon('sound')}</button><div id="fback" ${FC.learn ? '' : 'hidden'}>${back}</div></div><div id="fbtn">${FC.learn ? '<button class="btn" data-a="fcok:1">Got it</button>' : '<button class="btn" data-a="flip">Show answer</button>'}</div>`;
   speak(D.say.word(w));
 }

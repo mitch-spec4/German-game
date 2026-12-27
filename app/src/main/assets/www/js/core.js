@@ -8,13 +8,13 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const dayNum = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
-const wordById = Object.fromEntries([...D.words, ...D.ewords].map(w => [w.id, w]));
+const wordById = Object.fromEntries([...D.words, ...D.ewords, ...D.swords].map(w => [w.id, w]));
 const gramById = {}; [...D.grammar, ...D.egrammar].forEach(g => g.items.forEach(i => gramById[i.id] = i));
 
 /* ---------- saved game ---------- */
-const FRESH = () => ({ v: 1, xp: 0, coins: 0, streak: 0, last: '', days: {}, srs: {}, stages: {}, mist: {}, emist: {}, eunit: {}, gram: {}, best: {}, exam: {}, ach: {}, items: { time: 1, half: 1, heal: 1 }, skins: ['regio'], skin: 'regio', run: null,
+const FRESH = () => ({ v: 1, xp: 0, coins: 0, streak: 0, last: '', days: {}, srs: {}, stages: {}, mist: {}, emist: {}, eunit: {}, gram: {}, best: {}, spk: { lv: '', st: {}, ph: {}, pron: {}, test: {}, sec: 0 }, exam: {}, ach: {}, items: { time: 1, half: 1, heal: 1 }, skins: ['regio'], skin: 'regio', run: null,
   set: { sound: true, music: true, slow: false, all: false, gfx: 'auto', remind: false, time: '18:00', date: '', goal: 100 } });
-const merge = o => { const f = FRESH(); return { ...f, ...o, set: { ...f.set, ...(o.set || {}) }, items: { ...f.items, ...(o.items || {}) } }; };
+const merge = o => { const f = FRESH(); return { ...f, ...o, spk: { ...f.spk, ...(o.spk || {}) }, set: { ...f.set, ...(o.set || {}) }, items: { ...f.items, ...(o.items || {}) } }; };
 let S = FRESH();
 try { const raw = localStorage.getItem('b1'); if (raw) S = merge(JSON.parse(raw)); } catch (e) { console.warn('save unreadable', e); }
 let saveT;
@@ -166,6 +166,7 @@ const ACH = [
   ['half', 'Halbe Strecke', 'Beat 6 bosses', 'boss', () => CITIES.filter((c, i) => S.stages[i + '-6']).length >= 6],
   ['berlin', 'Endstation Berlin', 'Beat the last boss', 'flag', () => !!S.stages['11-6']],
   ['run', 'Lokführer', 'Score 300 in Gleiswechsel', 'train', () => S.best.runner >= 300], ['storm', 'Sturmfest', 'Score 300 in Wortsturm', 'bolt', () => S.best.storm >= 300],
+  ['talk1', 'Erste Worte', 'Speak for 1 minute', 'mic', () => S.spk.sec >= 60], ['talk60', 'Redner', 'Speak for 60 minutes', 'mic', () => S.spk.sec >= 3600], ['talkC', 'Sprachprofi', 'Pass all six speaking tests', 'chat', () => ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].every(l => S.spk.test[l] >= 60)],
   ['read', 'Lesen bestanden', 'Pass a reading exam', 'book', () => bestExam('lesen') >= 60], ['hear', 'Hören bestanden', 'Pass a listening exam', 'ear', () => bestExam('hoeren') >= 60],
   ['b1', 'B1 bereit', 'Pass all four modules', 'star', () => ['lesen', 'hoeren', 'schreiben', 'sprechen'].every(m => bestExam(m) >= 60)]
 ];

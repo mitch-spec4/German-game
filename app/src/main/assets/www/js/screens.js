@@ -7,7 +7,7 @@ const daysLeft = () => { if (!S.set.date) return null; const [y, m, d] = S.set.d
 
 function drawNav(tab) {
   const due = dueWords().length;
-  nav.innerHTML = [['map', 'map', 'Reise'], ['play', 'game', 'Üben'], ['exam', 'exam', 'Prüfung'], ['english', 'chat', 'English'], ['me', 'me', 'Profil']].map(([a, i, l]) => `<button data-a="${a}" class="${a === tab ? 'on' : ''}">${icon(i)}${l}${a === 'play' && due ? `<i>${due > 99 ? '99+' : due}</i>` : ''}</button>`).join('');
+  nav.innerHTML = [['map', 'map', 'Reise'], ['speak', 'mic', 'Sprechen'], ['play', 'game', 'Üben'], ['exam', 'exam', 'Prüfung'], ['english', 'chat', 'English'], ['me', 'me', 'Profil']].map(([a, i, l]) => `<button data-a="${a}" class="${a === tab ? 'on' : ''}">${icon(i)}${l}${a === 'play' && due ? `<i>${due > 99 ? '99+' : due}</i>` : ''}</button>`).join('');
 }
 const hudBar = () => { const l = levelOf(S.xp), a = xpFor(l), b = xpFor(l + 1); return `<div class="hud"><div class="lvl">Level ${l}<div class="bar"><b style="width:${(S.xp - a) / (b - a) * 100}%"></b></div></div><span>${icon('flame')}${streakNow()}</span><span>${icon('coin')}${S.coins}</span></div>`; };
 
@@ -145,7 +145,7 @@ A.settings = () => {
   <div class="panel"><b>Snow Rally graphics</b><div class="ch" style="margin-top:8px">${[['auto', 'Auto'], ['low', 'Low'], ['mid', 'Medium'], ['high', 'High']].map(g => `<button class="${S.set.gfx === g[0] ? 'on' : ''}" data-a="gfx:${g[0]}">${g[1]}</button>`).join('')}</div><p class="small mute" style="margin-top:8px">Auto picks the best look your phone can run smoothly.</p></div>
   <div class="panel stack"><h3>Backup</h3><p class="mute">Your progress is stored only on this phone. Save a file before you change phones or uninstall the app.</p><div class="row"><button class="btn sec" data-a="export">Save</button><button class="btn sec" data-a="import">Restore</button></div></div>
   <button class="btn red" data-a="reset">Delete all progress</button>
-  <details class="panel"><summary style="font-weight:700">About</summary><p class="small" style="margin-top:8px">Gleis B1 works completely offline, has no ads and collects no data. Speech was generated with Piper using the voices Thorsten (Thorsten Müller, CC0) and Kerstin (CC0) for German, and John and LJ Speech (public domain) for English. 3D graphics: three.js (MIT). Typeface: Barlow, SIL Open Font License.</p></details></div>`, { back: A.me });
+  <details class="panel"><summary style="font-weight:700">About</summary><p class="small" style="margin-top:8px">Gleis B1 works completely offline, has no ads and collects no data. Speech was generated with Piper using the voices Thorsten (Thorsten Müller, CC0) and Kerstin (CC0) for German, and John and LJ Speech (public domain) for English. Speech recognition: Vosk and its small German model (Alpha Cephei, Apache License 2.0) with JNA (Apache License 2.0); it runs on your phone and sends nothing. 3D graphics: three.js (MIT). Typeface: Barlow, SIL Open Font License.</p></details></div>`, { back: A.me });
   $('#sd').addEventListener('change', e => { S.set.date = e.target.value; save(); });
   if ($('#st')) $('#st').addEventListener('change', e => { S.set.time = e.target.value || '18:00'; save(); remind(); });
 };

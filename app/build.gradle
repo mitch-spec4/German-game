@@ -7,8 +7,10 @@ android {
         applicationId 'de.gleisb1.app'
         minSdk 24
         targetSdk 34
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '2.0'
+        // Phones only. Add x86_64 with -Pabis=x86_64 to run on an emulator.
+        ndk { abiFilters(*(project.findProperty('abis') ?: 'arm64-v8a,armeabi-v7a').split(',')) }
     }
     // Signing details come from the environment so that no key is stored in the repository.
     def ks = System.getenv('GLEIS_KEYSTORE')
@@ -30,5 +32,19 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    packagingOptions { jniLibs { useLegacyPackaging true } }
     androidResources { noCompress 'ogg', 'woff2' }
+}
+
+dependencies {
+    // Offline speech recognition. The model itself is fetched by tools/get_model.sh.
+    implementation 'com.alphacephei:vosk-android:0.3.47@aar'
+    implementation 'net.java.dev.jna:jna:5.13.0@aar'
+}
+
+tasks.named('preBuild') {
+    doFirst {
+        if (!file('src/main/assets/model-de/am/final.mdl').exists())
+            throw new GradleException('The speech model is missing. Run tools/get_model.sh first.')
+    }
 }

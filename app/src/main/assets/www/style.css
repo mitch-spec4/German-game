@@ -141,3 +141,13 @@ textarea{min-height:230px;line-height:1.5;resize:vertical}
 .revs{display:flex;justify-content:flex-end;margin-bottom:6px}.revs i{width:9px;height:14px;border-radius:2px;background:#ffffff45;margin-left:3px}.revs i.a{background:#fff}.revs i.b{background:#ffb02e}.revs i.c{background:#ff4b36}
 .lanes div.ok{background:#1f9a63;color:#fff}.lanes div.no{background:#e04848;color:#fff}
 .panel .stars svg{color:#c5d5dc}.panel .stars .on svg{color:#e5a800}
+/* speaking course */
+.mic{text-align:center;padding:14px 0 10px;flex:none}.mic .speak{transition:box-shadow .1s}.mic .speak[disabled]{opacity:.5}.mic p{margin-top:8px}
+.w1{color:#58d69a}.w2{color:var(--yel)}.w0{color:#ff9a90;text-decoration:underline}
+.lvs{flex-wrap:nowrap}.lvs button{flex:1;min-width:0;padding:9px 0;border-color:var(--line);font:800 18px BarlowC}.lvs .on{background:var(--yel);color:#1d1800;border-color:var(--yel)}
+.chat{flex:1 0 auto;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 0}
+.bub{background:var(--panel);color:var(--ink);border-radius:16px 16px 16px 4px;padding:10px 14px;margin-top:9px;max-width:86%;align-self:flex-start}
+.bub.me{background:var(--bg2);color:var(--on);border-radius:16px 16px 4px 16px;align-self:flex-end}.bub.now{border:2px solid var(--yel)}
+.lesson.wrap p b{white-space:normal}
+.box{width:26px;height:26px;border-radius:7px;border:2px solid #9db8c2;flex:none;display:grid;place-items:center;color:#fff}.box.on{background:var(--ok);border-color:var(--ok)}.box svg{width:18px;height:18px}
+@media(max-width:380px){#nav{padding-left:2px;padding-right:2px}#nav button{font-size:13px}}
