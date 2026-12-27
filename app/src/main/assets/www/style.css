@@ -46,7 +46,7 @@ svg{display:block}
 .stop:before{content:"";position:absolute;left:-31px;top:20px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:4px solid var(--line)}
 .stop.done:before{border-color:var(--das);background:var(--das)}.stop.now:before{border-color:var(--yel);background:#fff}
 .city{display:block;width:100%;border-radius:var(--r);overflow:hidden;position:relative;height:124px;color:#fff}
-.city>svg{position:absolute;inset:0;width:100%;height:100%}
+.city>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .city .lab{position:absolute;left:14px;top:10px;right:14px;text-shadow:0 1px 6px #0007}
 .city .lab b{font:800 28px/1 BarlowC;display:block}
 .city .st{position:absolute;right:10px;bottom:10px;background:#06202bdd;border-radius:9px;padding:3px 9px;font:800 16px BarlowC;display:flex;gap:4px;align-items:center}.city .st svg{width:15px;height:15px}
@@ -78,7 +78,7 @@ svg{display:block}
 .flash{background:var(--panel);color:var(--ink);border-radius:20px;padding:26px 20px;text-align:center;margin:auto 0;width:100%}
 .flash .w{font:800 38px/1.1 BarlowC;overflow-wrap:anywhere}.flash hr{border:0;border-top:2px dashed #b9d0d8;margin:16px 0}
 /* canvas games */
-.arena{position:relative;height:100%;overflow:hidden;background:#7db7d6;touch-action:none}.arena canvas{position:absolute;inset:0;width:100%;height:100%}
+.arena{position:relative;height:100%;overflow:hidden;background:#7db7d6;touch-action:none}.arena canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .ghud{position:absolute;left:0;right:0;top:0;padding:8px 10px;z-index:2;pointer-events:none}.ghud button{pointer-events:auto}
 .chip{background:#06202be0;border-radius:11px;padding:6px 11px;font:800 18px BarlowC;display:flex;gap:5px;align-items:center;min-height:38px;color:#fff}.chip svg{width:18px;height:18px}
 .board{background:#06202b;border:3px solid #fff;border-radius:12px;margin-top:8px;padding:10px 12px;text-align:center;color:#fff}.board b{font:800 27px/1.15 BarlowC;display:block;overflow-wrap:anywhere}
@@ -94,7 +94,7 @@ svg{display:block}
 .wag.loco{background:var(--die);color:#fff}.wag.bad{background:#f3b1a9}.go{animation:go 1.4s ease-in forwards}@keyframes go{to{transform:translateX(130%)}}
 .yard{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center;padding:16px 0}
 /* boss */
-.arenaB{position:relative;height:250px;flex:none;overflow:hidden;border-radius:0 0 22px 22px}.arenaB>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.arenaB{position:relative;height:250px;flex:none;overflow:hidden;border-radius:0 0 22px 22px}.arenaB>svg.bg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .bossfig{position:absolute;right:6px;bottom:4px;width:170px;height:170px;animation:bob 2.4s ease-in-out infinite}.fox{position:absolute;left:8px;bottom:6px;width:104px;height:104px}
 @keyframes bob{50%{transform:translateY(-8px)}}.hit{animation:hit .35s}@keyframes hit{20%{transform:translateX(12px);filter:brightness(3)}60%{transform:translateX(-10px)}}
 .lunge{animation:lunge .35s}@keyframes lunge{50%{transform:translateX(70px) rotate(8deg)}}
@@ -121,8 +121,15 @@ textarea{min-height:230px;line-height:1.5;resize:vertical}
 .badge:not(.on){color:var(--onmute)}
 .grid4{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px}.week{display:flex;gap:6px;align-items:flex-end;height:92px}.week div{flex:1;text-align:center;font-size:13px}.week i{display:block;background:var(--ok);border-radius:4px 4px 0 0;min-height:3px;margin-bottom:3px}
 /* overlays */
-#modal{position:fixed;inset:0;background:#041a24d9;z-index:50;display:grid;place-items:center;padding:20px;overflow:auto}#modal[hidden]{display:none}#modal>div{width:100%;max-width:420px}
+#modal{position:fixed;top:0;right:0;bottom:0;left:0;background:#041a24d9;z-index:50;display:grid;place-items:center;padding:20px;overflow:auto}#modal[hidden]{display:none}#modal>div{width:100%;max-width:420px}
 #toasts{position:fixed;top:12px;left:0;right:0;display:grid;gap:8px;justify-items:center;z-index:60;pointer-events:none;padding:0 14px}
 .toast{background:var(--yel);color:#1d1800;font:800 18px BarlowC;border-radius:12px;padding:10px 16px;animation:tin .25s}@keyframes tin{from{transform:translateY(-30px);opacity:0}}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 @media (prefers-reduced-motion:reduce){.bossfig,.shake,.hit,.lunge{animation:none}}
+@media (max-width:359px){.lesson td,.lesson th{padding-right:4px;font-size:14px}}
+@media (max-height:680px){.arenaB{height:172px}.bossfig{width:104px;height:104px}.fox{width:72px;height:72px}#bossq .prompt{padding:4px 0 10px}#bossq .speak{width:52px;height:52px}#bossq .opt{min-height:46px;padding:7px 12px;font-size:17px}#bossq .opts{gap:8px}}
+/* WebViews before version 84 have no gap in flex rows: core.js sets .nogap there */
+.nogap .row>*+*,.nogap .top>*+*,.nogap .quest>*+*,.nogap .jok>*+*,.nogap .uml>*+*,.nogap .week>*+*{margin-left:9px}
+.nogap .hud>*+*,.nogap .stage>*+*,.nogap .li>*+*{margin-left:13px}
+.nogap .hud svg,.nogap .chip svg,.nogap .jok svg,.nogap .city .st svg{margin-right:5px}
+.nogap .ch>*,.nogap .yard>*{margin:0 8px 10px 0}.nogap .track>*{margin:8px 3px 0 0}.nogap .tile>*+*{margin-top:4px}

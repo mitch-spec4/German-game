@@ -168,3 +168,11 @@ const ACH = [
 ];
 const bestExam = m => Math.max(0, ...D.exams.map((e, i) => (S.exam[i + '-' + m] || {}).best || 0));
 function checkAch() { ACH.forEach(a => { if (!S.ach[a[0]] && a[4]()) { S.ach[a[0]] = dayKey(); S.coins += 30; toast(a[1] + ' unlocked! +30 coins'); } }); }
+
+// Old WebViews: no gap in flex rows, so style.css uses margins instead
+(() => {
+  const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute';
+  d.innerHTML = '<i></i><i></i>'; document.body.appendChild(d);
+  if (d.scrollHeight !== 1) document.documentElement.classList.add('nogap');
+  d.remove();
+})();

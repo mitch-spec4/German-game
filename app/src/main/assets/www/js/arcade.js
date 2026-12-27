@@ -147,7 +147,7 @@ function runStorm({ title, words, count, city = rnd(12), done, exit }) {
       if (st.next <= 0 && st.fall.length < 4 && (!count || st.made < count)) {
         if (!bag.length) bag = shuffle(words); const wd = bag.pop(); st.made++;
         const q = Q.mean(wd, 3); g.font = '800 22px BarlowC'; const bw = Math.min(w - 70, g.measureText(wd.full).width + 34);
-        st.fall.push({ q, w: bw, x: bw / 2 + 24 + Math.random() * (w - bw - 48), y: 50, v: (floor - 60) / Math.max(5.2, 12 - st.right * .13), r: Math.random() * 6 });
+        st.fall.push({ q, w: bw, x: bw / 2 + 24 + Math.random() * (w - bw - 48), y: 84, v: (floor - 94) / Math.max(5.2, 12 - st.right * .13), r: Math.random() * 6 });
         st.next = Math.max(1.9, 4 - st.right * .05); aim();
       }
       for (const f of [...st.fall]) { f.y += f.v * dt; if (f.y > floor - 74) { mistake(f.q.key, false); st.lives--; st.combo = 0; st.shake = .4; sfx('hit'); buzz(150); kill(f, '#ff5a4e'); toast(f.q.w.full + ' = ' + f.q.w.en); hud(); aim(); if (st.lives <= 0) { end(); break; } } }

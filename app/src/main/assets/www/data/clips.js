@@ -30,13 +30,14 @@
     phrase: p => ['w', p.replace(/ \/ /g, ', ').replace(/ ?…/g, ' ').replace(/\s+/g, ' ').trim()]
   };
   D.clipFile = ([v, t]) => {
-    let h = 0x811c9dc5, g = 5381;
+    // 32-bit FNV-1a in two 16-bit halves: only small integers, because some old WebViews get large ones wrong
+    let hi = 0x811c, lo = 0x9dc5, g = 5381;
     for (const ch of unescape(encodeURIComponent(v + '|' + t))) {
-      const c = ch.charCodeAt(0);
-      h = Math.imul(h ^ c, 0x01000193) >>> 0;
-      g = (Math.imul(g, 33) + c) >>> 0;
+      const c = ch.charCodeAt(0), x = lo ^ c, m = x * 0x193;
+      hi = (hi * 0x193 + ((x & 0xff) << 8) + (m >> 16)) & 0xffff; lo = m & 0xffff;
+      g = (g * 33 + c) & 0xffff;
     }
-    return h.toString(16).padStart(8, '0') + (g & 0xffff).toString(16).padStart(4, '0') + '.ogg';
+    return [hi, lo, g].map(n => n.toString(16).padStart(4, '0')).join('') + '.ogg';
   };
   D.allClips = () => {
     const out = [];
