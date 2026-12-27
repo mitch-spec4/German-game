@@ -136,6 +136,14 @@ function buildWorld(cv, tierName, count) {
   const keep = o => { junk.push(o); return o; };
   const ren = new T.WebGLRenderer({ canvas: cv, antialias: !!tier.aa, powerPreference: 'high-performance' });
   const gl = ren.getContext(); if (tier.post && !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) tier.post = false;
+  // some phone drivers cannot combine edge smoothing with a readable depth buffer: draw a green test picture and look at it
+  const draws = samples => {
+    const a = new T.WebGLRenderTarget(16, 16, { type: T.HalfFloatType, samples }), b = new T.WebGLRenderTarget(16, 16), sc = new T.Scene(), c = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), px = new Uint8Array(4), m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ color: 0x00ff00, toneMapped: false }));
+    a.depthTexture = new T.DepthTexture(16, 16, T.UnsignedIntType); m.position.z = -.5; sc.add(m); while (gl.getError()) { /* clear old errors */ }
+    ren.setRenderTarget(a); ren.render(sc, c); m.material.dispose(); m.material = new T.MeshBasicMaterial({ map: a.texture, toneMapped: false }); ren.setRenderTarget(b); ren.render(sc, c); ren.readRenderTargetPixels(b, 8, 8, 1, 1, px); ren.setRenderTarget(null);
+    const ok = !gl.getError() && px[1] > 200 && px[0] < 60; a.depthTexture.dispose(); a.dispose(); b.dispose(); m.geometry.dispose(); m.material.dispose(); return ok;
+  };
+  if (tier.post && !draws(tier.msaa)) { tier.msaa = 0; tier.px *= 1.15; if (!draws(0)) tier.post = false; }
   ren.shadowMap.enabled = tier.shadow > 0; ren.shadowMap.type = T.PCFShadowMap;
   ren.toneMapping = tier.post ? T.NoToneMapping : T.ACESFilmicToneMapping; ren.toneMappingExposure = .92;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .3, 2400), sun = new T.Vector3(-.36, .235, -.9).normalize();
