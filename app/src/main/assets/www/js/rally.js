@@ -4,6 +4,9 @@
    normal maps, roughness, ambient occlusion, HDR sky lighting, soft shadows, planar reflection,
    subsurface scattering, particles, volumetric light, motion blur and colour grading. */
 let RY = null;
+// WebViews before version 84 lack these two; three.js only uses them to tidy up memory
+if (!window.WeakRef) window.WeakRef = class { constructor(o) { this.o = o; } deref() { return this.o; } };
+if (!window.FinalizationRegistry) window.FinalizationRegistry = class { register() { } unregister() { } };
 const loadThree = () => window.THREE ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'lib/three.min.js'; s.onload = res; s.onerror = rej; document.head.append(s); });
 const TIERS = {
   low: { px: 1, shadow: 0, post: false, trees: .4, taps: 0, msaa: 0, mirror: false, snow: 200, aa: true },
@@ -36,7 +39,7 @@ async function runRally({ make, count, done, exit, flat }) {
     if (!frames) $('#rload').classList.add('off');
     // watch the real frame time and make the picture simpler when the phone cannot keep up
     const now = performance.now(), real = last ? now - last : 0; last = now; frames++;
-    if (frames > 20 && real < 400) { time += real; if (++slow === 45) { if (time / slow > 24) W.simpler(); slow = 0; time = 0; } }
+    if (frames > 8 && real) { time += Math.min(real, 250); if (++slow === 45 || time > 2500) { if (time / slow > 24) W.simpler(); slow = 0; time = 0; } }
   });
 }
 
@@ -103,7 +106,7 @@ function race(W, { make, count, done }) {
       const q = st.q, ok = st.lane === q.ok; st.q = null; mistake(q.key, ok); if (q.w) grade(q.w, ok); if (q.after) speak(q.after);
       $$('#rl div').forEach((d, i) => { d.classList.remove('sel'); if (i === q.ok) d.classList.add('ok'); else if (i === st.lane) d.classList.add('no'); else d.style.opacity = .35; });
       W.passGate(st.n - 1, q.ok, st.lane, ok);
-      if (ok) { st.right++; st.boost = 1.75; sfx('ok'); if (!W.first) W.first = 1; } else { st.slow = 1.25; st.boost = 0; st.shake = .5; sfx('hit'); buzz(150); }
+      if (ok) { st.right++; st.boost = 1.75; sfx('ok'); } else { st.slow = 1.25; st.boost = 0; st.shake = .5; sfx('hit'); buzz(150); }
       st.wait = .95;
     } else if (!st.q && !st.over && st.wait > 0 && (st.wait -= dt) <= 0) ask();
     if (!st.over && st.s >= end) { st.over = true; st.pos = 1 + st.rivals.filter(r => r.s > st.s).length; sfx(st.pos <= 3 ? 'win' : 'level'); $('#rcd').textContent = 'P' + st.pos; setTimeout(() => done({ pos: st.pos, right: st.right, n: count, top: st.top }), 1900); }
@@ -137,7 +140,7 @@ function buildWorld(cv, tierName, count) {
   ren.toneMapping = tier.post ? T.NoToneMapping : T.ACESFilmicToneMapping; ren.toneMappingExposure = .92;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .3, 2400), sun = new T.Vector3(-.36, .235, -.9).normalize();
   const HAZE = new T.Color(.74, .72, .76); scene.fog = new T.FogExp2(HAZE, .0024);
-  const W = { ren, scene, cam, tier, first: 0 };
+  const W = { ren, scene, cam, tier };
   const lost = e => { e.preventDefault(); if (W.onLost) W.onLost(); }; cv.addEventListener('webglcontextlost', lost);
 
   /* --- textures --- */
